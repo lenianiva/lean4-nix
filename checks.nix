@@ -127,8 +127,8 @@
         };
 
         testScript = ''
-          hakkero.start()
-          hakkero.succeed("example")
+          server.start()
+          server.succeed("example")
         '';
       });
     };
