@@ -5,9 +5,7 @@
   fetchurl,
   stdenv,
   zstd,
-  clang,
-  lld,
-  llvmPackages,
+  llvmPackages_23,
   callPackage,
   makeWrapper,
   writeShellApplication,
@@ -44,7 +42,10 @@ in rec {
       url = manifest.toolchain.${system}.url or "https://github.com/leanprover/lean4/releases/download/${manifest.tag}/lean-${version}-${system-tag}.tar.zst";
       hash = manifest.toolchain.${system}.hash;
     };
-    mkDerivation = args @ {nativeBuildInputs ? [], ...}:
+    mkDerivation = args @ {
+      nativeBuildInputs ? [],
+      ...
+    }:
       stdenv.mkDerivation (args
         // lib.optionalAttrs stdenv.isDarwin {
           # Upstream's darwin release binaries are already signed and already
@@ -60,6 +61,10 @@ in rec {
             nativeBuildInputs
             ++ lib.optionals stdenv.isLinux [autoPatchelfHook stdenv.cc.cc.lib];
         });
+    # HACK: Temporary fix when the default LLVM Clang does not have
+    # `__builtin_elementwise_{minimum,maximum}num` builtins (clang >= 22).
+    llvmPackages = llvmPackages_23;
+    inherit (llvmPackages) clang lld;
     # `leanc` links with `-fuse-ld=lld`. On Linux, use the wrapped `ld.lld` so
     # that executables get a runpath to the Lean shared libraries.
     compile-bin = lib.makeBinPath [

@@ -43,7 +43,10 @@ let
       inherit bootstrap buildLeanPackage overlay;
     };
   # Fetches a binary Lean
-  readBinaryToolchain = manifest @ {overlay ? final: prev: {}, ...}: final: prev:
+  readBinaryToolchain = manifest @ {
+    overlay ? final: prev: {},
+    ...
+  }: final: prev:
     (overlay final prev)
     // {
       lean = (final.callPackage ./toolchain.nix {}).fetchBinaryLean manifest;
@@ -63,7 +66,8 @@ let
       }
       else toolchain;
     tag = builtins.addErrorContext "Only leanprover/lean4:{tag} toolchains for stable versions are supported." (
-      builtins.head (builtins.match "^[[:space:]]*leanprover/lean4:([a-zA-Z0-9\\-\\.]+)[[:space:]]*$" config.toolchain)
+      # regex matches an optional `v`
+      builtins.head (builtins.match "^[[:space:]]*leanprover/lean4:v?([a-zA-Z0-9\\-\\.]+)[[:space:]]*$" config.toolchain)
     );
     overlay-set = builtins.getAttr tag tags;
   in
