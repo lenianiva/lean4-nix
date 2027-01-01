@@ -27,7 +27,7 @@
     installArtifacts ? true,
     ...
   }: let
-    manifest = importLakeManifest "${src}/lake-manifest.json";
+    manifest = importLakeManifest (src + "/lake-manifest.json");
     # Creates a surrogate manifest with paths to local shadow directories.
     # These shadow directories symlink source files from the Nix store.
     replaceManifest = (
@@ -104,7 +104,7 @@
     # Path to the source
     src,
     # Path to the `lake-manifest.json` file
-    manifestFile ? "${src}/lake-manifest.json",
+    manifestFile ? src + "/lake-manifest.json",
     # Override derivation args in dependencies
     depOverride ? {},
     # Override derivation entirely in dependencies
@@ -133,7 +133,7 @@
     flatDeps =
       lib.mapAttrs (
         _name: src: let
-          manifest = importLakeManifest "${src}/lake-manifest.json";
+          manifest = importLakeManifest (src + "/lake-manifest.json");
           deps = builtins.map ({name, ...}: name) manifest.packages;
         in
           deps
